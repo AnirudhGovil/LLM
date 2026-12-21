@@ -23,6 +23,11 @@ experiments/
 
 Each experiment is self-contained, with its own dependencies. Anything shared by several experiments moves up to a top-level folder when it's needed.
 
+## What is here
+
+- `stack/`: the chat setup. Open WebUI, SearXNG for web search and `llama-server` presets. Start there to use a model.
+- `experiments/01-model-bakeoff/`: which model to run on this laptop, with speed, recall and tool-calling measurements. Result: Qwen3.5-9B fully on the GPU at 55–65 tokens/s.
+
 ## What stays out of git
 
-Model weights, datasets, outputs, caches, virtual environments and secrets are ignored (see `.gitignore`). Keep them in an ignored folder inside the experiment (`models/`, `data/`, `outputs/`) or outside the repo.
+Model weights, downloaded runtimes (`tools/`), datasets, outputs, caches, virtual environments and secrets are ignored (see `.gitignore`). Keep them in an ignored folder inside the experiment (`models/`, `data/`, `outputs/`) or outside the repo.

@@ -1,0 +1,11 @@
+# SearXNG settings for the local chat stack. Everything not listed here keeps its default.
+use_default_settings: true
+
+server:
+  limiter: false        # single local user; the limiter needs a Valkey database
+  image_proxy: false
+
+search:
+  formats:              # Open WebUI queries the JSON API; without "json" SearXNG answers 403
+    - html
+    - json

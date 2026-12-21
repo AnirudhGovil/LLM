@@ -1,0 +1,34 @@
+[New LWP 3185244]
+[New LWP 3185245]
+[New LWP 3185246]
+[New LWP 3185450]
+[New LWP 3185451]
+[New LWP 3185452]
+[New LWP 3185453]
+[New LWP 3185454]
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x0000772dda30fcb7 in __GI___wait4 (pid=3185675, stat_loc=0x0, options=0, usage=0x0) at ../sysdeps/unix/sysv/linux/wait4.c:30
+#0  0x0000772dda30fcb7 in __GI___wait4 (pid=3185675, stat_loc=0x0, options=0, usage=0x0) at ../sysdeps/unix/sysv/linux/wait4.c:30
+30	in ../sysdeps/unix/sysv/linux/wait4.c
+#1  0x0000772dda89092b in ggml_print_backtrace () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libggml-base.so.1
+#2  0x0000772dda890ac2 in ggml_abort () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libggml-base.so.1
+#3  0x0000772dc92d5016 in ggml_cuda_error(char const*, char const*, char const*, int, char const*) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libggml-cuda.so.1
+#4  0x0000772dc92df21a in ggml_cuda_graph_launch_chunk(ggml_backend_cuda_context*, ggml_cuda_graph*, unsigned long) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libggml-cuda.so.1
+#5  0x0000772dc92e2cdc in ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libggml-cuda.so.1
+#6  0x0000772dda8b5628 in ggml_backend_sched_graph_compute_async () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libggml-base.so.1
+#7  0x0000772dd98a108b in llama_context::graph_compute(ggml_cgraph*, bool) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libllama.so.1
+#8  0x0000772dd98a366c in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libllama.so.1
+#9  0x0000772dd98b021c in llama_context::decode(llama_batch_ext const&) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libllama.so.1
+#10 0x0000772dda9b9ecf in test_prompt(llama_context*, int, int, int) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libllama-bench-impl.so
+#11 0x0000772dda9c577c in llama_bench(int, char**) () from <repo>/tools/llama.cpp/b13368-cuda12.2/out/bin/libllama-bench-impl.so
+#12 0x0000772dda228150 in __libc_start_call_main (main=main@entry=0x5c1ff456b260 <main>, argc=argc@entry=23, argv=argv@entry=0x7ffc1c46ab88) at ../sysdeps/nptl/libc_start_call_main.h:58
+#13 0x0000772dda228209 in __libc_start_main_impl (main=0x5c1ff456b260 <main>, argc=23, argv=0x7ffc1c46ab88, init=<optimised out>, fini=<optimised out>, rtld_fini=<optimised out>, stack_end=0x7ffc1c46ab78) at ../csu/libc-start.c:360
+#14 0x00005c1ff456b295 in _start ()
+[Inferior 1 (process 3185239) detached]

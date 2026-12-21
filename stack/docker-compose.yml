@@ -1,0 +1,62 @@
+# Local chat stack: Open WebUI (front end) + SearXNG (web search).
+# The model itself runs on the host with ./run-server.sh (llama-server on 127.0.0.1:8080).
+# Everything listens on localhost only. Start with:  docker compose up -d
+name: llm-stack
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3
+    restart: unless-stopped
+    # Host networking so the container can reach llama-server on 127.0.0.1:8080
+    # without exposing llama-server beyond localhost.
+    network_mode: host
+    volumes:
+      - open-webui:/app/backend/data
+    env_file: .env                         # WEBUI_SECRET_KEY, SEARXNG_SECRET (git-ignored)
+    environment:
+      HOST: 127.0.0.1
+      PORT: "3000"
+      WEBUI_AUTH: "False"                  # single local user, no login
+      ENABLE_PERSISTENT_CONFIG: "False"    # this file is the source of truth, not the admin UI
+      OPENAI_API_BASE_URL: http://127.0.0.1:8080/v1
+      OPENAI_API_KEY: none
+      ENABLE_OLLAMA_API: "False"
+      # Background requests that would evict the model's prompt cache after every reply
+      ENABLE_TITLE_GENERATION: "False"
+      ENABLE_TAGS_GENERATION: "False"
+      ENABLE_FOLLOW_UP_GENERATION: "False"
+      ENABLE_AUTOCOMPLETE_GENERATION: "False"
+      # Tools the model may use
+      ENABLE_NOTES: "True"
+      ENABLE_WEB_SEARCH: "True"
+      WEB_SEARCH_ENGINE: searxng
+      SEARXNG_QUERY_URL: http://127.0.0.1:8888/search?q=<query>
+      WEB_SEARCH_RESULT_COUNT: "3"
+      WEB_FETCH_MAX_CONTENT_LENGTH: "12000"   # keep fetched pages small for a 32K context
+      ENABLE_CODE_INTERPRETER: "False"
+      # Web search is switched on in every new chat, so the model can decide to search by itself.
+      # Only four groups of built-in tools are offered to the model (notes, web, memory, knowledge):
+      # with all ~20 groups on, a 9B model picks the wrong tool and the definitions eat the context.
+      DEFAULT_MODEL_METADATA: >-
+        {"defaultFeatureIds": ["web_search"],
+         "builtinTools": {"notes": true, "web_search": true, "memory": true, "knowledge": true, "time": true,
+           "user_input": false, "visualizations": false, "artifacts": false, "automations": false,
+           "calendar": false, "canvas": false, "channels": false, "chats": false, "code_interpreter": false,
+           "files": false, "image_generation": false, "models": false, "notifications": false,
+           "skills": false, "subagents": false, "tasks": false, "todos": false, "tools": false,
+           "users": false, "video_generation": false}}
+    depends_on:
+      - searxng
+
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+
+volumes:
+  open-webui:

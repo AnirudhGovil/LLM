@@ -54,3 +54,9 @@ venv/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Downloaded runtimes
+tools/
+
+# Raw benchmark logs (contain local paths)
+experiments/*/results/*.log
