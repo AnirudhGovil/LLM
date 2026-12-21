@@ -1,0 +1,56 @@
+# Model weights and checkpoints
+*.safetensors
+*.gguf
+*.ggml
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.h5
+models/
+weights/
+checkpoints/
+
+# Data and outputs
+data/
+datasets/
+outputs/
+runs/
+wandb/
+mlruns/
+*.wav
+*.mp3
+*.flac
+*.parquet
+*.arrow
+*.npy
+*.npz
+
+# Caches
+.hf/
+.cache/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Environments and secrets
+.venv*/
+venv/
+.env
+.env.*
+!.env.example
+.secrets/
+*.key
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
