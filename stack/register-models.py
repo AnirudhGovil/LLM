@@ -12,7 +12,8 @@ import urllib.request
 
 BASE = "http://127.0.0.1:3000"
 PRESETS = {
-    "fast": "Qwen3.5-9B (fast, fully on GPU)",
+    "fast": "Qwen3.5-9B abliterated (default, fully on GPU)",
+    "stock": "Qwen3.5-9B as released (for comparison)",
     "big": "Qwen3.6-35B-A3B (slower, experts in RAM)",
     "wild": "Gemma 4 E4B abliterated (low refusal)",
 }

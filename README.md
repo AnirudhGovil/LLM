@@ -26,7 +26,7 @@ Each experiment is self-contained, with its own dependencies. Anything shared by
 ## What is here
 
 - `stack/`: the chat setup. Open WebUI, SearXNG for web search and `llama-server` presets. Start there to use a model.
-- `experiments/01-model-bakeoff/`: which model to run on this laptop, with speed, recall and tool-calling measurements. Result: Qwen3.5-9B fully on the GPU at 55–65 tokens/s.
+- `experiments/01-model-bakeoff/`: which model to run on this laptop, with speed, recall and tool-calling measurements. Result: Qwen3.5-9B fully on the GPU at 55–65 tokens/s; the chat stack's default is an abliterated build of it.
 
 ## What stays out of git
 

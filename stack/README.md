@@ -8,10 +8,23 @@ In a chat the model can, by itself:
 - create, search and edit notes that persist across chats (Open WebUI's Notes), which is the store for world-building material;
 - save and recall short memories about you, and search any documents you add under Knowledge.
 
-## Start
+## Everyday use
 
 ```bash
-./run-server.sh fast          # the model; leave it running in a terminal (presets: fast, big, wild)
+lchat start            # model server, Open WebUI and SearXNG; default preset is fast
+lchat stop             # stop all three, freeing the GPU and about 1.2 GB of RAM
+lchat switch big       # change model (fast, stock, big, wild)
+lchat status           # what is running, VRAM in use, GPU temperature
+lchat logs             # follow the model server's log
+lchat open             # open the chat page in the browser
+```
+
+`lchat` is the script in this folder; link it onto your PATH once with `ln -s "$PWD/lchat" ~/.local/bin/lchat`. After `lchat stop` the containers stay stopped across reboots until the next `lchat start`.
+
+## Start by hand
+
+```bash
+./run-server.sh fast          # the model; leave it running in a terminal (presets: fast, stock, big, wild)
 docker compose up -d          # Open WebUI on http://127.0.0.1:3000 and SearXNG on 127.0.0.1:8888
 ./register-models.py          # once: turns web search on by default and trims the tool list
 ```
@@ -20,11 +33,16 @@ Open http://127.0.0.1:3000 (no login). To switch model, stop `run-server.sh` and
 
 | Preset | Model | Speed | Use |
 | --- | --- | --- | --- |
-| `fast` | Qwen3.5-9B, fully on GPU, 32K context | 55–65 tokens/s | default |
+| `fast` | Qwen3.5-9B, abliterated (Heretic) build, fully on GPU, 32K context | about 64 tokens/s | default |
+| `stock` | Qwen3.5-9B as released, fully on GPU, 32K context | 55–65 tokens/s | comparison with the default |
 | `big` | Qwen3.6-35B-A3B, expert weights in RAM, 32K context | about 28 tokens/s; reads prompts at about 100 tokens/s | slower, larger model; needs about 17 GB of free RAM |
 | `wild` | Gemma 4 E4B, abliterated, 32K context | 75–84 tokens/s | low-refusal experiments |
 
 Measurements are in `../experiments/01-model-bakeoff/`.
+
+The default is an abliterated build: its refusal behaviour has been removed as a whole, not only for speech and fiction. No published method removes one kind of refusal and keeps another. Its refusal rate has not been measured here.
+
+After several minutes of continuous generation the GPU reaches about 85 °C and throttles; speed then drops to 19–31 tokens/s until it cools.
 
 ## First run
 

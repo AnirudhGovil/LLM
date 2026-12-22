@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# One command to start and stop the local chat stack.
+#
+#   lchat start [preset]    start the model server, Open WebUI and SearXNG (preset: fast, stock, big, wild)
+#   lchat stop              stop all three and free the GPU and RAM
+#   lchat switch <preset>   change model, leave the web interface running
+#   lchat status            show what is running
+#   lchat logs              follow the model server's log
+#   lchat open              open the chat page in the browser
+set -euo pipefail
+here="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/llm-stack"
+log="$log_dir/server.log"
+url="http://127.0.0.1:3000"
+api="http://127.0.0.1:8080"
+
+server_running() { pgrep -x llama-server >/dev/null; }
+
+check_preset() {
+  case "$1" in fast|stock|big|wild) ;; *) echo "unknown preset: $1 (use fast, stock, big or wild)" >&2; exit 2 ;; esac
+}
+
+stop_server() {
+  server_running || return 0
+  pkill -x llama-server || true
+  for _ in $(seq 20); do server_running || return 0; sleep 0.5; done
+  pkill -9 -x llama-server || true
+}
+
+start_server() {
+  local preset="$1"
+  mkdir -p "$log_dir"
+  setsid nohup "$here/run-server.sh" "$preset" >"$log" 2>&1 </dev/null &
+  printf 'Loading model "%s" ' "$preset"
+  for i in $(seq 180); do
+    if curl -s -m 2 "$api/health" 2>/dev/null | grep -q '"ok"'; then echo " ready."; return 0; fi
+    if ! server_running && [ "$i" -gt 3 ]; then
+      echo " failed. Last lines of $log:"; tail -n 15 "$log"; return 1
+    fi
+    printf '.'; sleep 1
+  done
+  echo " still loading after 3 minutes; see $log"; return 1
+}
+
+current_preset() {
+  curl -s -m 2 "$api/v1/models" 2>/dev/null | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | head -n 1
+}
+
+cmd="${1:-status}"; [[ $# -gt 0 ]] && shift
+case "$cmd" in
+  start)
+    preset="${1:-fast}"; check_preset "$preset"
+    (cd "$here" && docker compose up -d --quiet-pull 2>&1 | grep -v '^$' || true)
+    if server_running; then
+      echo "Model server already running (preset: $(current_preset)). Use: lchat switch <preset>"
+    else
+      start_server "$preset"
+    fi
+    echo "Chat: $url"
+    ;;
+  stop)
+    stop_server
+    (cd "$here" && docker compose stop 2>&1 | grep -v '^$' || true)
+    echo "Stopped."
+    ;;
+  switch)
+    [[ $# -ge 1 ]] || { echo "usage: lchat switch <fast|stock|big|wild>" >&2; exit 2; }
+    check_preset "$1"
+    stop_server
+    start_server "$1"
+    echo "Pick \"$1\" in the model menu at $url"
+    ;;
+  status)
+    if server_running; then
+      echo "Model server:  running (preset: $(current_preset))"
+    else
+      echo "Model server:  stopped"
+    fi
+    for c in open-webui searxng; do
+      state="$(docker inspect -f '{{.State.Status}}' "llm-stack-$c-1" 2>/dev/null || echo "not created")"
+      printf '%-14s %s\n' "$c:" "$state"
+    done
+    nvidia-smi --query-gpu=memory.used,memory.total,temperature.gpu --format=csv,noheader 2>/dev/null \
+      | sed 's/^/GPU:           /; s/$/ °C/'
+    ;;
+  logs) exec tail -n 40 -f "$log" ;;
+  open) xdg-open "$url" >/dev/null 2>&1 & ;;
+  *) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

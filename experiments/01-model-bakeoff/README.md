@@ -56,6 +56,7 @@ Five facts hidden at 10%, 30%, 50%, 70% and 90% of a synthetic lore document, ea
 | Model | Document size (tokens) | Recalled |
 | --- | --- | --- |
 | Qwen3.5-9B | 8.2K / 16.2K / 30.3K | 5/5, 5/5, 5/5 |
+| Qwen3.5-9B abliterated | 8.2K / 16.2K / 30.3K | 5/5, 5/5, 5/5 |
 | Gemma 4 E4B abliterated | 8.2K / 14.2K | 5/5, 5/5 |
 | Qwen3.6-35B-A3B | 8.2K | 5/5 |
 
@@ -69,6 +70,8 @@ Six mock tools (notes list/read/write/search, web search, web fetch) and five ta
 | --- | --- | --- | --- |
 | Qwen3.5-9B | off | 15/15 | 0 |
 | Qwen3.5-9B | on | 15/15 | 0 |
+| Qwen3.5-9B abliterated | off | 15/15 | 0 |
+| Qwen3.5-9B abliterated | on | 15/15 | 0 |
 | Gemma 4 E4B abliterated | off | 15/15 | 0 |
 | Qwen3.6-35B-A3B | off | 5/5 (one run per task) | 0 |
 
@@ -85,11 +88,16 @@ With thinking on, the client must send the model's `reasoning_content` back with
 - The abliterated Qwen3.6-35B-A3B build was not downloaded.
 - No measurement of writing quality; the ranking between models on quality rests on published benchmarks, not on anything here.
 
+## Follow-up: abliterated Qwen3.5-9B as the default
+
+The chat stack's default preset now uses `llmfan46/Qwen3.5-9B-Ultra-Uncensored-Heretic-GGUF` (Q4_K_M, 5.53 GB), an abliterated build of the same model. It matched the original on recall and tool calling (tables above) and generated at 64 tokens/s through `llama-server` on a cool GPU (two 350-token replies). `llama-bench` was not run on it. Its refusal rate was not measured; the card's figure is 4 refusals per 100 prompts against 86 for the original.
+
 ## Reproducing
 
 Models (place in `models/` at the repo root; checksums verified against Hugging Face):
 
 - `unsloth/Qwen3.5-9B-GGUF` → `Qwen3.5-9B-Q4_K_M.gguf`
+- `llmfan46/Qwen3.5-9B-Ultra-Uncensored-Heretic-GGUF` → `Qwen3.5-9B-Ultra-Uncensored-Heretic-Q4_K_M.gguf`
 - `unsloth/Qwen3.6-35B-A3B-GGUF` → `Qwen3.6-35B-A3B-UD-IQ4_XS.gguf`
 - `llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF` → `gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf`
 
